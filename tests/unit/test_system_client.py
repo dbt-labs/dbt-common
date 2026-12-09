@@ -319,6 +319,39 @@ class TestUntarPackage(unittest.TestCase):
             dbt_common.clients.system.untar_package(tar_file_full_path, self.tempdest)
 
 
+@pytest.mark.parametrize(
+    "links,file_name",
+    [
+        ([("link", tarfile.SYMTYPE, "{tmp}/outside/target.txt")], "link"),
+        ([("link", tarfile.SYMTYPE, "../outside/target.txt")], "link"),
+        ([("link", tarfile.LNKTYPE, "../outside/target.txt")], "link"),
+        ([("a", tarfile.SYMTYPE, "."), ("a/x", tarfile.SYMTYPE, "../outside/target.txt")], "a/x"),
+    ],
+)
+def test_safe_extract_fallback_skips_links(tmp_path, monkeypatch, links, file_name) -> None:
+    """Without tarfile.data_filter, link entries are not extracted."""
+    monkeypatch.setattr(dbt_common.clients.system, "hasattr", lambda *_: False, raising=False)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "target.txt").write_bytes(b"original")
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    (tmp_path / "new.txt").write_bytes(b"new")
+
+    with tarfile.open(tmp_path / "pkg.tar", "w") as tar:
+        for name, linktype, linkname in links:
+            link = tarfile.TarInfo(name)
+            link.type = linktype
+            link.linkname = linkname.format(tmp=tmp_path)
+            tar.addfile(link)
+        tar.add(tmp_path / "new.txt", arcname=file_name)
+
+    with tarfile.open(tmp_path / "pkg.tar") as tarball:
+        dbt_common.clients.system.safe_extract(tarball, str(dest))
+    assert (dest / file_name).read_bytes() == b"new"
+    assert (outside / "target.txt").read_bytes() == b"original"
+
+
 @pytest.mark.skipif(
     sys.version_info < (3, 12), reason="Tests Python 3.12+ tarfile filter='data' path"
 )

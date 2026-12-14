@@ -1,0 +1,6 @@
+kind: Under the Hood
+body: Tighten callable checks in the Jinja sandbox
+time: 2026-12-14T13:29:16.663016+05:30
+custom:
+    Author: aahel
+    Issue: "384"

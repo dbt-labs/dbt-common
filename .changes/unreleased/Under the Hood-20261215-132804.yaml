@@ -1,0 +1,6 @@
+kind: Under the Hood
+body: Make merge_field_value public so that dbt-core can merge config values the same way as BaseConfig
+time: 2026-12-15T13:28:04.000000+05:30
+custom:
+  Author: itsnamangoyal
+  Issue: "16438"

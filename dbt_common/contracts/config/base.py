@@ -155,7 +155,7 @@ class BaseConfig(AdditionalPropertiesAllowed, Replaceable):
             merge_behavior = MergeBehavior.from_field(fld)
             self_attr = src[target_field]
 
-            result[target_field] = _merge_field_value(
+            result[target_field] = merge_field_value(
                 merge_behavior=merge_behavior,
                 self_value=self_attr,
                 other_value=data_attr,
@@ -237,7 +237,7 @@ def _listify(value: Any) -> List[Any]:
 # the one below in 'merge_config_dicts' (formerly in
 # _add_config_call in core context_config.py) is for config_call dictionaries
 # where we need to get the MergeBehavior from someplace else.
-def _merge_field_value(
+def merge_field_value(
     merge_behavior: MergeBehavior,
     self_value: Any,
     other_value: Any,
@@ -295,7 +295,7 @@ def _merge_field_value(
 # This is used in ContextConfig._add_config_call. It updates the orig_dict in place.
 def merge_config_dicts(orig_dict: Dict[str, Any], new_dict: Dict[str, Any]) -> None:
     # orig_dict is already encountered configs, new_dict is new
-    # This mirrors code in _merge_field_value in model_config.py which is similar but
+    # This mirrors code in merge_field_value above, which is similar but
     # operates on config objects.
     if orig_dict == {}:
         orig_dict.update(new_dict)

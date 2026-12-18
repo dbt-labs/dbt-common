@@ -7,6 +7,7 @@ from ast import literal_eval
 from collections import ChainMap
 from contextlib import contextmanager
 from itertools import chain, islice
+from pathlib import PurePath
 from types import CodeType
 from typing import (
     Any,
@@ -196,6 +197,17 @@ class MacroFuzzEnvironment(jinja2.sandbox.SandboxedEnvironment):
             filename = _linecache_inject(source, write)
 
         return super()._compile(source, filename)  # type: ignore
+
+    def is_safe_callable(self, obj: Any) -> bool:
+        """
+        Templates only need paths as text, so refuse calls to methods bound to a
+        path object or a path class.
+        """
+        owner = getattr(obj, "__self__", None)
+        owner_type = owner if isinstance(owner, type) else type(owner)
+        if issubclass(owner_type, PurePath):
+            return False
+        return super().is_safe_callable(obj)
 
 
 class MacroFuzzTemplate(jinja2.nativetypes.NativeTemplate):

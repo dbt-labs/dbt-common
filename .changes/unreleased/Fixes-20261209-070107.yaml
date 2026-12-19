@@ -1,0 +1,6 @@
+kind: Fixes
+body: Skip link entries when extracting a tar archive without tarfile.data_filter
+time: 2026-12-09T07:01:07.228785-07:00
+custom:
+    Author: fivetran-chadboyd
+    Issue: ""

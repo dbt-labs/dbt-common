@@ -640,7 +640,7 @@ def safe_extract(tarball: tarfile.TarFile, path: str = ".") -> None:
     if hasattr(tarfile, "data_filter"):
         tarball.extractall(path, filter="data")
     else:
-        members = tarball.getmembers()
+        members = [m for m in tarball.getmembers() if not (m.issym() or m.islnk())]
         for member in members:
             member_path = os.path.join(path, member.name)
             if not _is_within_directory(path, member_path):

@@ -7,6 +7,7 @@ from dbt_common.contracts.config.base import (
     CompareBehavior,
     BaseConfig,
     merge_config_dicts,
+    merge_field_value,
 )
 
 
@@ -185,3 +186,12 @@ def test_get_from_meta() -> None:
     )
     assert test_class.get("my_meta_key") is None
     assert test_class.meta_get("my_meta_key") == "my_meta_value"
+
+
+def test_merge_field_value_dict_key_append() -> None:
+    merged = merge_field_value(
+        MergeBehavior.DictKeyAppend,
+        {"select": "reader", "insert": ["loader"]},
+        {"+select": ["analyst"], "insert": "writer"},
+    )
+    assert merged == {"select": ["reader", "analyst"], "insert": ["writer"]}

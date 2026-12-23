@@ -1,6 +1,8 @@
 import jinja2
+import pytest
 import unittest
 
+from pathlib import Path
 from typing import Any, Dict, List
 
 from dbt_common.clients._jinja_blocks import BlockTag, ExtractWarning
@@ -598,3 +600,22 @@ def test_stray_block_warnings() -> None:
     assert "set" in warnings[1].msg
     assert warnings[2].warning_type == "unexpected_block"
     assert "endmacro" in warnings[2].msg
+
+
+@pytest.mark.parametrize("native", [False, True])
+@pytest.mark.parametrize("expression", ["path.read_text()", "path.joinpath('x')", "path.cwd()"])
+def test_path_methods_are_not_callable(tmp_path: Path, native: bool, expression: str) -> None:
+    path = tmp_path / "file.txt"
+    path.write_text("contents")
+    ctx: Dict[str, Any] = {"path": path}
+    template = get_template("{{ " + expression + " }}", ctx, native=native)
+    with pytest.raises(CompilationError, match="is not safely callable"):
+        render_template(template, ctx)
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_paths_still_render_as_text(tmp_path: Path, native: bool) -> None:
+    path = tmp_path / "file.txt"
+    ctx: Dict[str, Any] = {"path": path}
+    template = get_template("{{ path }} {{ path.name }}", ctx, native=native)
+    assert render_template(template, ctx) == f"{path} file.txt"
